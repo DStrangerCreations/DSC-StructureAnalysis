@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[DSC]_ StructureAnalysis</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0c0b'/%3E%3Ctext x='32' y='38' font-family='monospace' font-size='15' font-weight='700' fill='%237cc9ff' text-anchor='middle'%3E%5BDSC%5D_%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0a0c0b; --panel:#0f1311; --panel2:#131a16; --line:#1c2723;
+    --ink:#e6f2ea; --mute:#7d8f84; --acc:#7cc9ff; --warn:#ffb020; --bad:#ff5a5a;
+    --mono:"JetBrains Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+    --sans:"Segoe UI",Inter,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+  body{min-height:100vh;background-image:
+    linear-gradient(rgba(124,201,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(124,201,255,.035) 1px,transparent 1px);
+    background-size:32px 32px}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 40px}
+
+  header.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:18px}
+  .logo{font:700 34px/1 var(--mono);letter-spacing:-.02em;white-space:nowrap}
+  .logo .b{color:var(--mute);font-weight:400}
+  .logo .dsc{color:#fff}
+  .logo .cur{color:var(--acc);animation:blink 1.1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .name{font:600 18px var(--mono);letter-spacing:.02em}
+  .sub{color:var(--mute);font-size:12.5px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font:11px var(--mono);border:1px solid var(--line);padding:4px 8px;color:var(--mute);
+    text-transform:uppercase;letter-spacing:.12em}
+  .panel{background:var(--panel);border:1px solid var(--line);padding:16px;margin-bottom:18px;position:relative}
+  .panel::before{content:"";position:absolute;left:-1px;top:-1px;width:14px;height:14px;
+    border-left:2px solid var(--acc);border-top:2px solid var(--acc)}
+  .panel-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+  .label{font:11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
+  .mute{color:var(--mute)}
+  textarea{width:100%;min-height:230px;resize:vertical;background:#070908;color:var(--ink);
+    border:1px solid var(--line);font:13px/1.55 var(--mono);padding:12px;outline:none}
+  textarea:focus,input:focus,select:focus{border-color:var(--acc)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .row.between{justify-content:space-between}
+  .btn{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;padding:9px 14px;
+    border:1px solid var(--acc);background:var(--acc);color:#04120a;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--acc)}
+  .btn:hover{filter:brightness(1.15)}
+  .btn.ghost:hover{background:rgba(124,201,255,.1);filter:none}
+  select,input.search{background:#070908;color:var(--ink);border:1px solid var(--line);
+    font:12.5px var(--mono);padding:8px 10px;outline:none}
+  input.search{min-width:220px}
+
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}
+  .tile{background:var(--panel2);border:1px solid var(--line);border-left:2px solid var(--acc);padding:12px}
+  .tile .k{font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  .tile .v{font:700 26px var(--mono);margin:4px 0 2px}
+  .tile .s{font-size:11.5px;color:var(--mute)}
+
+  .tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .tab{font:12px var(--mono);text-transform:uppercase;letter-spacing:.1em;background:none;border:0;
+    border-bottom:2px solid transparent;color:var(--mute);padding:9px 12px;cursor:pointer}
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+
+  table{width:100%;border-collapse:collapse;font:12.5px var(--mono)}
+  th{font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);
+    text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+  td{padding:8px;border-bottom:1px solid rgba(28,39,35,.8);vertical-align:top}
+  tr:hover td{background:rgba(124,201,255,.03)}
+  td.n,th.n{text-align:right;white-space:nowrap}
+  td.nm{color:#fff}
+  td.txt{white-space:pre-wrap}
+  .tag{font-size:10.5px;border:1px solid var(--line);padding:1px 6px;color:var(--mute);white-space:nowrap}
+  .cx{display:inline-block;min-width:34px;text-align:center;padding:1px 6px;border:1px solid}
+  .cx.lo{color:var(--acc);border-color:rgba(124,201,255,.4)}
+  .cx.mid{color:var(--warn);border-color:rgba(255,176,32,.4)}
+  .cx.hi{color:var(--bad);border-color:rgba(255,90,90,.45)}
+  .todo{color:var(--warn)}
+  a{color:var(--acc)}
+  .msg{padding:18px;border:1px dashed var(--line);color:var(--mute);font:13px/1.6 var(--mono)}
+  .graph{overflow:auto;border:1px solid var(--line);background:#070908;max-height:620px}
+  .legend{font:11.5px/1.6 var(--mono);color:var(--mute);margin-bottom:10px}
+
+  footer{margin-top:26px;font:11.5px var(--mono);color:var(--mute);display:flex;justify-content:space-between;
+    flex-wrap:wrap;gap:8px}
+  @media (max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}.logo{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-label="DSC"><span class="b">[</span><span class="dsc">DSC</span><span class="b">]</span><span class="cur">_</span></div>
+      <div>
+        <div class="name">StructureAnalysis</div>
+        <div class="sub">structuuranalyse zonder AI · alles in je browser</div>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip">v0.1</span>    </div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-h">
+      <span class="label">// bron</span>
+      <span id="fname" class="mute">geplakte code</span>
+    </div>
+    <textarea id="src" spellcheck="false" aria-label="Broncode" placeholder="Plak hier je code, of sleep een bestand in dit vak…"></textarea>
+    <div class="row">
+      <label class="btn ghost">Bestand kiezen<input type="file" id="file" hidden accept=".js,.mjs,.cjs,.jsx,.ts,.tsx,.py,.txt"></label>
+      <button class="btn ghost" id="demoJs" type="button">Voorbeeld JS</button>
+      <button class="btn ghost" id="demoPy" type="button">Voorbeeld Python</button>
+      <select id="lang" aria-label="Taal">
+        <option value="auto">Taal: automatisch</option>
+        <option value="javascript">JavaScript</option>
+        <option value="typescript">TypeScript</option>
+        <option value="python">Python</option>
+      </select>
+      <button class="btn" id="run" type="button">Analyseer ▸</button>
+    </div>
+  </section>
+
+  <section id="result">
+    <div class="stats" id="stats"></div>
+    <div class="panel">
+      <div class="row between" style="margin-top:0;margin-bottom:10px">
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <span id="langchip" class="mute" style="font:12px var(--mono)"></span>
+      </div>
+      <div class="row between" style="margin-top:0;margin-bottom:12px">
+        <input class="search" id="filter" type="text" placeholder="filter op naam…" aria-label="Filter">
+        <button class="btn ghost" id="dl" type="button">Export JSON</button>
+      </div>
+      <div id="view"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>DSC StructureAnalysis · structuur, geen AI-uitleg van wat de code doet</span>
+    <span>complexiteit = 1 + beslispunten (if, for, while, case, catch, &amp;&amp;, ||, ??, ?:)</span>
+  </footer>
+</div>
+
+<script src="analyzer.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const state = { res: null, tab: 'functies', fileName: '', ms: 0 };
+  const LABEL = { javascript: 'JavaScript', typescript: 'TypeScript', python: 'Python', unknown: 'onbekend' };
+  const KIND = { npm: 'npm-pakket', node: 'Node ingebouwd', lokaal: 'lokaal', stdlib: 'Python stdlib', pypi: 'PyPI-pakket' };
+  const TABS = [
+    ['functies', 'Functies'], ['classes', 'Classes'], ['variabelen', 'Variabelen'],
+    ['imports', 'Imports'], ['commentaar', 'Commentaar'], ['aanroepen', 'Aanroepen'],
+  ];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+  const cxClass = (c) => (c <= 5 ? 'lo' : c <= 10 ? 'mid' : 'hi');
+  const cxColor = (c) => (c <= 5 ? '#7cc9ff' : c <= 10 ? '#ffb020' : '#ff5a5a');
+  const fullName = (f) => (f.parent ? f.parent + '.' + f.name : f.name);
+  const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+
+  function renderStats(r) {
+    const s = r.summary;
+    const uniq = new Set(r.imports.map((i) => i.module)).size;
+    const tiles = [
+      ['Regels', s.lines.total, s.lines.code + ' code · ' + s.lines.comment + ' commentaar · ' + s.lines.blank + ' leeg'],
+      ['Functies', s.functions, s.methods + ' methoden'],
+      ['Classes', s.classes, 'met ' + s.methods + ' methoden'],
+      ['Variabelen', s.variables, 'op bestandsniveau'],
+      ['Imports', s.imports, uniq + ' unieke bronnen'],
+      ['Complexiteit', s.avgComplexity, 'gemiddeld · hoogste ' + s.maxComplexity],
+    ];
+    $('#stats').innerHTML = tiles.map(([k, v, sub]) =>
+      '<div class="tile"><div class="k">' + k + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(sub) + '</div></div>'
+    ).join('');
+  }
+
+  function renderTabs() {
+    $('#tabs').innerHTML = TABS.map(([k, l]) =>
+      '<button class="tab" role="tab" data-tab="' + k + '" aria-selected="' + (state.tab === k) + '">' + l + '</button>'
+    ).join('');
+  }
+
+  function table(head, rows, empty) {
+    if (!rows.length) return '<div class="msg">' + (empty || 'Niets gevonden voor dit filter.') + '</div>';
+    return '<table><thead><tr>' + head + '</tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+  }
+
+  function renderGraph(r) {
+    const MAX = 60;
+    if (!r.functions.length) return '<div class="msg">Geen functies gevonden om te tonen.</div>';
+    const shown = r.functions.slice(0, MAX);
+    const shownIds = new Set(shown.map((f) => f.id));
+    const edges = r.edges.filter((e) => shownIds.has(e.from) && shownIds.has(e.to));
+    const N = r.functions.length;
+    const indeg = new Array(N).fill(0);
+    const out = r.functions.map(() => []);
+    edges.forEach((e) => { out[e.from].push(e.to); indeg[e.to]++; });
+
+    const level = new Array(N).fill(-1);
+    const bfs = (start) => {
+      if (level[start] < 0) level[start] = 0;
+      const q = [start];
+      while (q.length) {
+        const u = q.shift();
+        for (const v of out[u]) if (level[v] < 0) { level[v] = level[u] + 1; q.push(v); }
+      }
+    };
+    shown.forEach((f) => { if (indeg[f.id] === 0) bfs(f.id); });
+    shown.forEach((f) => { if (level[f.id] < 0) bfs(f.id); });
+
+    const cols = {};
+    shown.forEach((f) => { (cols[level[f.id]] = cols[level[f.id]] || []).push(f); });
+    const pos = {};
+    let maxRows = 0;
+    let maxLevel = 0;
+    Object.keys(cols).map(Number).forEach((L) => {
+      cols[L].forEach((f, row) => { pos[f.id] = { x: 20 + L * 230, y: 20 + row * 70 }; });
+      maxRows = Math.max(maxRows, cols[L].length);
+      maxLevel = Math.max(maxLevel, L);
+    });
+    const W = 20 + (maxLevel + 1) * 230 + 20;
+    const H = 20 + maxRows * 70 + 20;
+    const NW = 190, NH = 46;
+
+    let svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H +
+      '" viewBox="0 0 ' + W + ' ' + H + '"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" ' +
+      'markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cc9ff"/>' +
+      '</marker></defs>';
+    edges.forEach((e) => {
+      const a = pos[e.from], b = pos[e.to];
+      if (!a || !b) return;
+      const x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2;
+      let d;
+      if (x2 > x1) {
+        d = 'M' + x1 + ',' + y1 + ' C' + (x1 + 60) + ',' + y1 + ' ' + (x2 - 60) + ',' + y2 + ' ' + x2 + ',' + y2;
+      } else {
+        const cx1 = a.x + NW / 2, cx2 = b.x + NW / 2;
+        d = 'M' + cx1 + ',' + (a.y + NH) + ' C' + cx1 + ',' + (a.y + NH + 50) + ' ' + cx2 + ',' + (b.y + NH + 50) +
+          ' ' + cx2 + ',' + (b.y + NH);
+      }
+      svg += '<path d="' + d + '" fill="none" stroke="#7cc9ff" stroke-opacity=".5" stroke-width="1.5" marker-end="url(#arr)"/>';
+    });
+    shown.forEach((f) => {
+      const p = pos[f.id];
+      const label = fullName(f);
+      svg += '<g><title>' + esc(label + ' · regels ' + f.lines + ' · complexiteit ' + f.complexity) + '</title>' +
+        '<rect x="' + p.x + '" y="' + p.y + '" width="' + NW + '" height="' + NH + '" fill="#101412" stroke="' + cxColor(f.complexity) + '"/>' +
+        '<text x="' + (p.x + 10) + '" y="' + (p.y + 19) + '" fill="#e6f2ea" font-size="12" font-family="monospace">' + esc(trunc(label, 24)) + '</text>' +
+        '<text x="' + (p.x + 10) + '" y="' + (p.y + 36) + '" fill="#7d8f84" font-size="10" font-family="monospace">regels ' + f.lines + ' · cx ' + f.complexity + '</text></g>';
+    });
+    svg += '</svg>';
+    const note = N > MAX ? '<div class="legend">Eerste ' + MAX + ' van ' + N + ' functies getoond.</div>' : '';
+    return note + '<div class="graph">' + svg + '</div>';
+  }
+
+  function viewFor(r, f) {
+    const has = (s) => !f || String(s).toLowerCase().indexOf(f) !== -1;
+    switch (state.tab) {
+      case 'functies': {
+        const callees = {};
+        r.edges.forEach((e) => { (callees[e.from] = callees[e.from] || []).push(r.functions[e.to].name); });
+        const rows = r.functions.filter((x) => has(fullName(x))).map((x) => {
+          const c = [...new Set(callees[x.id] || [])];
+          return '<tr><td class="nm">' + esc(fullName(x)) + '</td>' +
+            '<td><span class="tag">' + esc(x.kind) + '</span></td>' +
+            '<td class="n">' + x.lines + '</td>' +
+            '<td class="n"><span class="cx ' + cxClass(x.complexity) + '">' + x.complexity + '</span></td>' +
+            '<td class="mute">' + (c.length ? esc(c.join(', ')) : '—') + '</td>' +
+            '<td class="n mute">' + x.line + '</td></tr>';
+        });
+        return table('<th>Naam</th><th>Type</th><th class="n">Regels</th><th class="n">Complexiteit</th><th>Roept aan</th><th class="n">Regel</th>', rows);
+      }
+      case 'classes': {
+        const rows = r.classes.filter((c) => has(c.name)).map((c) =>
+          '<tr><td class="nm">' + esc(c.name) + '</td>' +
+          '<td class="n">' + (c.endLine - c.line + 1) + '</td>' +
+          '<td>' + (c.methods.length ? c.methods.map((m) => '<span class="tag">' + esc(m) + '</span>').join(' ') : '<span class="mute">geen methoden</span>') + '</td>' +
+          '<td class="n mute">' + c.line + '</td></tr>');
+        return table('<th>Naam</th><th class="n">Regels</th><th>Methoden</th><th class="n">Regel</th>', rows);
+      }
+      case 'variabelen': {
+        const rows = r.variables.filter((v) => has(v.name)).map((v) =>
+          '<tr><td class="nm">' + esc(v.name) + '</td>' +
+          '<td><span class="tag">' + esc(v.kind) + '</span></td>' +
+          '<td>' + (v.exported ? 'ja' : '<span class="mute">nee</span>') + '</td>' +
+          '<td class="n mute">' + v.line + '</td></tr>');
+        return table('<th>Naam</th><th>Soort</th><th>Export</th><th class="n">Regel</th>', rows);
+      }
+      case 'imports': {
+        const rows = r.imports.filter((i) => has(i.module)).map((i) =>
+          '<tr><td class="nm">' + esc(i.module) + '</td>' +
+          '<td><span class="tag">' + esc(KIND[i.kind] || i.kind) + '</span></td>' +
+          '<td class="mute">' + (i.names.length ? esc(i.names.join(', ')) : '—') + '</td>' +
+          '<td class="n mute">' + i.line + '</td>' +
+          '<td>' + (i.url ? '<a href="' + esc(i.url) + '" target="_blank" rel="noopener">documentatie ↗</a>' : '<span class="mute">n.v.t.</span>') + '</td></tr>');
+        return table('<th>Module</th><th>Bron</th><th>Namen</th><th class="n">Regel</th><th>Documentatie</th>', rows);
+      }
+      case 'commentaar': {
+        const rows = r.comments.filter((c) => has(c.text)).map((c) =>
+          '<tr><td class="n mute">' + c.line + '</td>' +
+          '<td><span class="tag">' + esc(c.type) + '</span></td>' +
+          '<td class="txt ' + (/TODO|FIXME|HACK/i.test(c.text) ? 'todo' : '') + '">' + esc(c.text) + '</td></tr>');
+        return table('<th class="n">Regel</th><th>Type</th><th>Tekst</th>', rows, 'Geen commentaar gevonden.');
+      }
+      case 'aanroepen':
+        return '<div class="legend">Pijl = "roept aan". Kleur van de rand = complexiteit (blauw ≤5, geel ≤10, rood &gt;10).</div>' + renderGraph(r);
+    }
+    return '';
+  }
+
+  function renderView() {
+    const r = state.res;
+    const f = $('#filter').value.trim().toLowerCase();
+    $('#view').innerHTML = r.supported
+      ? viewFor(r, f)
+      : '<div class="msg">Taal „' + esc(LABEL[r.language]) + '" wordt nog niet ontleed. Ondersteund: JavaScript, TypeScript en Python. Alleen de regelstatistieken zijn beschikbaar.</div>';
+  }
+
+  function run() {
+    const src = $('#src').value;
+    if (!src.trim()) {
+      state.res = null;
+      $('#stats').innerHTML = '';
+      $('#langchip').textContent = '';
+      $('#tabs').innerHTML = '';
+      $('#view').innerHTML = '<div class="msg">Plak code of kies een bestand om te analyseren.</div>';
+      return;
+    }
+    const t0 = performance.now();
+    state.res = DSCAnalyzer.analyze(src, { language: $('#lang').value, filename: state.fileName });
+    state.ms = Math.round(performance.now() - t0);
+    renderStats(state.res);
+    $('#langchip').textContent = 'taal: ' + LABEL[state.res.language] + ' · ' + state.ms + ' ms';
+    renderTabs();
+    renderView();
+  }
+
+  function loadText(text, name) {
+    $('#src').value = text;
+    state.fileName = name || '';
+    $('#fname').textContent = name || 'geplakte code';
+    run();
+  }
+
+  $('#run').addEventListener('click', run);
+  $('#src').addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run(); });
+  $('#lang').addEventListener('change', () => { if (state.res) run(); });
+  $('#demoJs').addEventListener('click', () => loadText(DSCAnalyzer.samples.javascript, 'voorbeeld.js'));
+  $('#demoPy').addEventListener('click', () => loadText(DSCAnalyzer.samples.python, 'voorbeeld.py'));
+  $('#tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tab]');
+    if (!b || !state.res) return;
+    state.tab = b.getAttribute('data-tab');
+    renderTabs();
+    renderView();
+  });
+  $('#filter').addEventListener('input', () => { if (state.res) renderView(); });
+  $('#file').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    loadText(await f.text(), f.name);
+    e.target.value = '';
+  });
+  const src = $('#src');
+  src.addEventListener('dragover', (e) => e.preventDefault());
+  src.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    const f = e.dataTransfer.files[0];
+    if (f) loadText(await f.text(), f.name);
+  });
+  $('#dl').addEventListener('click', () => {
+    if (!state.res) return;
+    const blob = new Blob([JSON.stringify(state.res, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (state.fileName || 'code') + '.structuur.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  loadText(DSCAnalyzer.samples.javascript, 'voorbeeld.js');
+})();
+</script>
+</body>
+</html>
