@@ -1,29 +1,29 @@
 # DSC StructureAnalysis
 
-Structuuranalyse van code, zonder AI. Plak code of kies een bestand, en de pagina laat zien:
+Structure analysis of code, without AI. Paste code or pick a file, and the page shows:
 
-- functies, methoden, classes en variabelen
-- imports, met een link naar de documentatie (npm, Node, PyPI, Python-stdlib)
-- een aanroepdiagram (welke functie welke aanroept)
-- commentaar, regelaantallen en complexiteit per functie
-- een export naar JSON
+- functions, methods, classes and top-level variables
+- imports, with a link to their documentation (npm, Node, PyPI, Python stdlib)
+- a call graph (which function calls which)
+- comments, line counts and complexity per function
+- an export to JSON
 
-Alles draait in de browser. Er wordt niets naar een server gestuurd.
+Everything runs in the browser. Nothing is sent to a server.
 
-Ondersteunde talen: JavaScript, TypeScript en Python. Andere talen tonen alleen regelstatistieken.
+Supported languages: JavaScript, TypeScript and Python. Other languages show line statistics only.
 
-## Gebruik
+## Usage
 
-Zet `index.html` en `analyzer.js` in dezelfde map en open `index.html` in een browser.
+Put `index.html` and `analyzer.js` in the same folder and open `index.html` in a browser.
 
-## Opzet
+## Structure
 
-- `analyzer.js`: de analyse-engine. JavaScript/TypeScript via een eigen tokenizer, Python via inspringing. Geen externe libraries.
-- `index.html`: de interface, inclusief stijl.
+- `analyzer.js`: the analysis engine. JavaScript/TypeScript via a custom tokenizer, Python via indentation. No external libraries.
+- `index.html`: the interface, including its styling.
 
-## Beperkingen
+## Limitations
 
-- Aanroepen worden gekoppeld op naam binnen één bestand.
-- Complexiteit is een schatting: 1 + het aantal beslispunten (if, for, while, case, catch, `&&`, `||`, `??`, `?:`).
-- Geneste functies tellen mee in de complexiteit van de bovenliggende functie.
-- JSX-tekst met apostrofs kan de tokenizer in de war brengen.
+- Calls are matched by name within a single file.
+- Complexity is an estimate: 1 + the number of decision points (if, for, while, case, catch, `&&`, `||`, `??`, `?:`).
+- Nested functions count toward the complexity of their enclosing function.
+- JSX text containing apostrophes can confuse the tokenizer.
